@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="apple-mobile-web-app-title" content="Vikram"/>
+<meta name="theme-color" content="#000000"/>
+<title>Daily Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --gold:#F0C060;--orange:#FF9A5C;--blue:#60C8E8;--purple:#C090F0;
+    --lavender:#B09AE0;--green:#80D8A0;--pink:#E080D0;--red:#F08080;
+    --bg:#000;--card:#060606;--border:#111;--text:#E0D8C8;--dim:#2a2a2a;
+  }
+  html,body{height:100%;background:#000;color:var(--text);font-family:'JetBrains Mono',monospace;overflow:hidden}
+  body{display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative}
+  ::-webkit-scrollbar{display:none}
+
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes in{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,192,96,.3)}60%{box-shadow:0 0 0 10px rgba(240,192,96,0)}}
+.anim-up{animation:up .3s ease}
+.anim-in{animation:in .25s ease}
+
+/* AMBIENT */
+#ambient{position:fixed;top:0;left:50%;transform:translateX(-50%);width:430px;height:350px;
+pointer-events:none;z-index:0;transition:background .7s}
+
+/* SCROLL */
+#scroll{flex:1;overflow-y:auto;padding-bottom:80px;position:relative;z-index:1}
+
+/* TOP BAR */
+#topbar{padding:24px 20px 0;display:flex;justify-content:space-between;align-items:flex-start}
+#topbar .label{font-size:8px;letter-spacing:4px;color:var(–gold);opacity:.55;margin-bottom:4px}
+#topbar .title{font-family:‘Cormorant Garamond’,serif;font-size:28px;font-weight:300;color:#fff;letter-spacing:-.5px;line-height:1}
+#topbar .date-day{font-size:10px;color:var(–gold);letter-spacing:1px;text-align:right}
+#topbar .date-full{font-size:8px;color:var(–dim);margin-top:2px;text-align:right}
+
+/* VIEWS */
+.view{display:none;padding:20px;animation:up .3s ease}
+.view.active{display:block}
+
+/* PROGRESS BAR */
+.prog-wrap{margin-bottom:22px}
+.prog-meta{display:flex;justify-content:space-between;margin-bottom:8px;font-size:8px;letter-spacing:3px;color:var(–dim)}
+.prog-meta span:last-child{color:var(–gold)}
+.prog-track{height:2px;background:#111;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(–gold),var(–orange));border-radius:2px;transition:width .5s ease}
+
+/* CARDS */
+.card{border-radius:14px;padding:18px;margin-bottom:16px;border:1px solid}
+.card .card-label{font-size:8px;letter-spacing:3px;margin-bottom:8px}
+.card-row{display:flex;justify-content:space-between;align-items:center}
+.card-title{font-family:‘Cormorant Garamond’,serif;font-size:24px;font-weight:400;color:#fff;margin-bottom:3px}
+.card-sub{font-size:8px;color:#444;letter-spacing:1px}
+.btn-open{border:none;border-radius:10px;padding:10px 16px;font-size:8px;letter-spacing:2px;
+cursor:pointer;font-family:‘JetBrains Mono’,monospace;font-weight:400}
+
+/* STUDY FOCUS */
+.focus-card{background:var(–card);border-left:3px solid;border-radius:10px;padding:16px;margin-bottom:16px;border-top:1px solid var(–border);border-right:1px solid var(–border);border-bottom:1px solid var(–border)}
+.focus-label{font-size:8px;letter-spacing:3px;margin-bottom:8px}
+.focus-title{font-family:‘Cormorant Garamond’,serif;font-size:17px;color:#D8C8A8;margin-bottom:5px}
+.focus-sub{font-family:‘Cormorant Garamond’,serif;font-style:italic;font-size:12px;color:#383020;margin-bottom:10px}
+.badge{font-size:7px;letter-spacing:2px;padding:3px 9px;border-radius:3px;border:1px solid;display:inline-block}
+
+/* STREAK */
+.streak-card{border-radius:14px;padding:16px;margin-bottom:20px;display:flex;align-items:center;gap:16px;cursor:pointer;border:1px solid}
+.streak-icon{width:52px;height:52px;border-radius:50%;flex-shrink:0;border:2px solid;
+display:flex;align-items:center;justify-content:center;font-size:24px}
+.streak-label{font-size:8px;letter-spacing:3px;color:var(–gold);opacity:.55;margin-bottom:4px}
+.streak-num{font-family:‘Cormorant Garamond’,serif;font-size:30px;font-weight:300;line-height:1}
+.streak-hint{font-size:8px;color:var(–dim);margin-top:3px}
+
+/* CHECK LIST */
+.section-label{font-size:8px;letter-spacing:3px;color:#222;margin-bottom:12px}
+.check-item{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:3px;
+border-left:3px solid;border-radius:10px;cursor:pointer;transition:opacity .2s;
+border-top:1px solid;border-right:1px solid;border-bottom:1px solid}
+.check-item.done{opacity:.45}
+.check-circle{width:22px;height:22px;border-radius:50%;flex-shrink:0;border:1.5px solid;
+display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s}
+.check-title{font-family:‘Cormorant Garamond’,serif;font-size:16px;transition:all .2s}
+.check-meta{font-size:8px;color:#222;margin-top:2px}
+.check-dur{font-size:8px;letter-spacing:1px}
+
+/* PHASE PILLS */
+#phase-pills{padding:20px 20px 0;overflow-x:auto;display:flex;gap:8px;padding-bottom:0}
+.phase-pill{flex-shrink:0;border-radius:12px;padding:10px 14px;cursor:pointer;
+transition:all .2s;border:1px solid;background:var(–card);text-align:center}
+.phase-pill .pill-emoji{font-size:15px;margin-bottom:3px}
+.phase-pill .pill-label{font-size:7px;letter-spacing:2px;color:var(–dim)}
+
+/* PHASE DETAIL */
+#phase-detail{padding:20px;animation:up .25s ease}
+.phase-header{border-left:3px solid;padding-left:14px;margin-bottom:24px}
+.phase-name{font-family:‘Cormorant Garamond’,serif;font-size:30px;color:#fff;font-weight:300;margin-bottom:3px}
+.phase-time{font-size:8px;letter-spacing:2px;opacity:.8;margin-bottom:5px}
+.phase-tag{font-family:‘Cormorant Garamond’,serif;font-style:italic;font-size:13px;color:#3a3028}
+
+/* BLOCK ITEMS */
+.block-item{margin-bottom:4px;border-radius:10px;overflow:hidden;cursor:pointer;transition:all .18s;border:1px solid}
+.block-item.expanded{border-radius:10px 10px 0 0}
+.block-top{display:flex;align-items:center;gap:12px;padding:14px}
+.block-done-btn{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:1.5px solid;
+display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:9px}
+.block-time{font-size:9px;color:#282828;min-width:44px;flex-shrink:0}
+.block-title{font-family:‘Cormorant Garamond’,serif;font-size:16px;color:#C8B898;flex:1;transition:all .2s}
+.block-title.highlight{color:var(–phase-color)}
+.block-title.done-title{color:#2a2a2a;text-decoration:line-through}
+.block-tag{font-size:7px;letter-spacing:1px;padding:2px 7px;border-radius:3px;border:1px solid}
+.block-dur{font-size:8px;color:#222}
+.block-arrow{font-size:8px;color:#1a1a1a}
+.block-detail{padding:0 14px 16px 66px;border-top:1px solid #0c0c0c;animation:in .2s ease}
+.block-detail p{font-family:‘Cormorant Garamond’,serif;font-style:italic;font-size:14px;color:#8a7860;line-height:1.9;margin:0;padding-top:12px}
+
+/* WEEK */
+.week-intro{font-family:‘Cormorant Garamond’,serif;font-style:italic;font-size:13px;color:#3a3028;margin-bottom:22px}
+.week-row{border-left:3px solid;border-radius:10px;padding:14px 16px;margin-bottom:4px;
+border-top:1px solid;border-right:1px solid;border-bottom:1px solid;transition:background .15s}
+.week-inner{display:flex;align-items:flex-start;gap:14px}
+.week-day{font-size:9px;min-width:28px;padding-top:2px;letter-spacing:1px;color:var(–dim)}
+.week-focus{font-family:‘Cormorant Garamond’,serif;font-size:16px;color:#605040;margin-bottom:4px}
+.week-sub{font-family:‘Cormorant Garamond’,serif;font-style:italic;font-size:12px;color:#282018;margin-bottom:8px}
+.today-badge{font-size:7px;padding:2px 7px;border-radius:3px;color:#000;letter-spacing:1px;flex-shrink:0;margin-top:2px}
+
+/* PROGRESS TAB */
+.big-streak{background:var(–card);border-radius:16px;padding:32px 20px;margin-bottom:16px;text-align:center;border:1px solid}
+.big-emoji{font-size:60px;margin-bottom:10px;line-height:1}
+.big-num{font-family:‘Cormorant Garamond’,serif;font-size:72px;color:var(–gold);font-weight:300;line-height:1}
+.big-label{font-size:8px;letter-spacing:5px;color:var(–dim);margin-top:6px;margin-bottom:12px}
+.big-msg{font-family:‘Cormorant Garamond’,serif;font-style:italic;font-size:14px;color:#3a3028;line-height:1.6}
+.prog-card{background:var(–card);border:1px solid var(–border);border-radius:12px;padding:20px;margin-bottom:12px}
+.prog-card-label{font-size:8px;letter-spacing:3px;color:#222;margin-bottom:16px}
+.prog-card-bar{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.prog-card-track{flex:1;height:4px;background:#0f0f0f;border-radius:2px;overflow:hidden}
+.prog-card-fill{height:100%;background:linear-gradient(90deg,var(–gold),var(–orange));border-radius:2px;transition:width .5s}
+.prog-card-pct{font-family:‘Cormorant Garamond’,serif;font-size:24px;color:var(–gold);min-width:40px;text-align:right}
+.invest-card{background:var(–card);border:1px solid var(–border);border-left:3px solid var(–purple);border-radius:10px;padding:20px;margin-bottom:12px}
+.invest-label{font-size:8px;letter-spacing:3px;color:var(–purple);margin-bottom:12px}
+.invest-body{font-family:‘Cormorant Garamond’,serif;font-size:15px;color:#5a4a38;line-height:1.85}
+.reset-btn{width:100%;background:transparent;border:1px solid #111;border-radius:8px;padding:12px;
+cursor:pointer;color:var(–dim);font-family:‘JetBrains Mono’,monospace;font-size:8px;
+letter-spacing:3px;margin-top:4px;transition:all .2s}
+
+/* BOTTOM NAV */
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+background:rgba(0,0,0,.97);backdrop-filter:blur(20px);border-top:1px solid #0f0f0f;
+display:flex;z-index:100}
+.nav-btn{flex:1;background:none;border:none;cursor:pointer;padding:13px 4px 20px;transition:opacity .15s}
+.nav-btn .nav-icon{font-size:17px;margin-bottom:3px;color:#fff;opacity:.15;transition:all .2s;display:block;text-align:center}
+.nav-btn .nav-lbl{font-size:7px;letter-spacing:2px;color:#222;transition:color .2s;display:block;text-align:center}
+.nav-btn.active .nav-icon{color:var(–gold);opacity:1}
+.nav-btn.active .nav-lbl{color:var(–gold)}
+</style>
+
+</head>
+<body>
+
+<div id="ambient"></div>
+
+<div id="scroll">
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div>
+      <div class="label">VIKRAM HEGDE · MS RAMAIAH</div>
+      <div class="title" id="tab-title">Today</div>
+    </div>
+    <div>
+      <div class="date-day" id="day-name"></div>
+      <div class="date-full" id="date-full"></div>
+    </div>
+  </div>
+
+  <!-- TODAY VIEW -->
+
+  <div class="view active" id="view-today">
+    <div class="prog-wrap">
+      <div class="prog-meta"><span>DAY PROGRESS</span><span id="prog-text">0/13 done</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="phase-card" style="border-color:rgba(240,192,96,.35);background:rgba(240,192,96,.06)">
+      <div class="card-label" id="phase-card-label" style="color:var(--gold)">CURRENT PHASE</div>
+      <div class="card-row">
+        <div>
+          <div class="card-title" id="phase-card-title">☀️ Morning</div>
+          <div class="card-sub" id="phase-card-time">5:30–6:15 AM</div>
+        </div>
+        <button class="btn-open" id="phase-open-btn" onclick="openCurrentPhase()" style="background:var(--gold);color:#000">OPEN →</button>
+      </div>
+    </div>
+    <div class="focus-card" id="focus-card">
+      <div class="focus-label" id="focus-label">TONIGHT'S STUDY FOCUS</div>
+      <div class="focus-title" id="focus-title"></div>
+      <div class="focus-sub" id="focus-sub"></div>
+      <span class="badge" id="focus-badge"></span>
+    </div>
+    <div class="streak-card" id="streak-card" onclick="switchTab('progress')">
+      <div class="streak-icon" id="streak-icon">✏️</div>
+      <div style="flex:1">
+        <div class="streak-label">SKETCH STREAK</div>
+        <div class="streak-num" id="streak-num" style="color:var(--dim)">0 <span style="font-size:16px">days</span></div>
+        <div class="streak-hint" id="streak-hint">Start tonight →</div>
+      </div>
+    </div>
+    <div class="section-label">KEY BLOCKS TO CHECK OFF</div>
+    <div id="checklist"></div>
+  </div>
+
+  <!-- SCHEDULE VIEW -->
+
+  <div class="view" id="view-schedule">
+    <div id="phase-pills"></div>
+    <div id="phase-detail"></div>
+  </div>
+
+  <!-- WEEK VIEW -->
+
+  <div class="view" id="view-week">
+    <p class="week-intro">Visual learner protocol — 60 min nightly after the protected sketch block</p>
+    <div id="week-rows"></div>
+  </div>
+
+  <!-- PROGRESS VIEW -->
+
+  <div class="view" id="view-progress">
+    <div class="big-streak" id="big-streak-card">
+      <div class="big-emoji" id="big-emoji">✏️</div>
+      <div class="big-num" id="big-num">0</div>
+      <div class="big-label">DAY STREAK</div>
+      <div class="big-msg" id="big-msg">Every Michelangelo started with day one.</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-card-label">TODAY'S COMPLETION</div>
+      <div class="prog-card-bar">
+        <div class="prog-card-track"><div class="prog-card-fill" id="prog2-fill" style="width:0%"></div></div>
+        <div class="prog-card-pct" id="prog2-pct">0%</div>
+      </div>
+      <div style="font-size:8px;color:#222;letter-spacing:1px" id="prog2-sub">0 of 13 blocks completed today</div>
+    </div>
+    <div class="invest-card">
+      <div class="invest-label">THE 15-YEAR INVESTMENT</div>
+      <div class="invest-body">
+        30 min/day × 365 = <span style="color:#C8B898">182 hrs/year</span><br/>
+        × 15 years = <span style="color:var(--gold);font-size:18px">2,730 hours</span><br/>
+        of deliberate practice.<br/><br/>
+        <span style="font-style:italic;color:#3a2e20;font-size:13px">
+          Mastery is not a destination. It is a compounding daily decision.
+          Tonight's sketch is not optional — it is a brick in a 15-year cathedral.
+        </span>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="resetDay()">RESET TODAY'S PROGRESS</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+
+<nav id="nav">
+  <button class="nav-btn active" onclick="switchTab('today')" id="nb-today">
+    <span class="nav-icon">◎</span><span class="nav-lbl">TODAY</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('schedule')" id="nb-schedule">
+    <span class="nav-icon">☰</span><span class="nav-lbl">SCHEDULE</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('week')" id="nb-week">
+    <span class="nav-icon">▦</span><span class="nav-lbl">WEEK</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('progress')" id="nb-progress">
+    <span class="nav-icon">◆</span><span class="nav-lbl">PROGRESS</span>
+  </button>
+</nav>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+const PHASES = [
+  { id:"morning", label:"Morning", time:"5:30–6:15 AM", color:"#F0C060", emoji:"☀️",
+    tagline:"Prime the body. Clear the mind.",
+    blocks:[
+      {id:"m1",time:"5:30",dur:"5 min", title:"Wake & Hydrate",    tag:"RITUAL",
+       detail:"500ml water before anything else. No phone for 10 minutes. Brahma Muhurta — the sattvic hour. Set one clear intention, not a list."},
+      {id:"m2",time:"5:35",dur:"25 min",title:"Movement Protocol", tag:"FITNESS",
+       detail:"Resistance tube: rows, pull-aparts, face pulls, shoulder press (8 min). Sun Salutations ×4 slow (9 min). Surgeon longevity: hip flexor, thoracic rotations, wrist & finger mobility (8 min). Hand grip all day."},
+      {id:"m3",time:"6:00",dur:"15 min",title:"Cold Shower & Fuel",tag:"RITUAL",
+       detail:"Warm shower, finish cold — 30 sec minimum. Eat something real: eggs, banana, curd rice. Bag and riding gear ready from the night before."},
+    ]},
+  { id:"ride_to", label:"Ride →", time:"6:15–6:55 AM", color:"#FF9A5C", emoji:"🏍️",
+    tagline:"Eyes on road. Mind on anatomy.",
+    blocks:[
+      {id:"r1",time:"6:15",dur:"40 min",title:"Mental Visualisation Ride",tag:"MENTAL",highlight:true,
+       detail:"No screens. Daily mental rehearsal on the Dominar. Pick one: surgical approach, anatomical layer, fracture classification, or yesterday's best case. Replay it as a 3D mental film. Arrive warm, not cold."},
+    ]},
+  { id:"hospital", label:"Hospital", time:"7:00 AM – 7:00 PM", color:"#60C8E8", emoji:"⚕️",
+    tagline:"Every case is a live textbook.",
+    blocks:[
+      {id:"h1",time:"7:00",    dur:"All day",title:"Rounds + OT",         tag:"CLINICAL",
+       detail:"Before any procedure, render the anatomy mentally — layer by layer. On rounds, visualise the pathology on X-ray before reading the report. Build your mental image library every single day."},
+      {id:"h2",time:"Lunch",   dur:"20 min", title:"Visual Case Debrief", tag:"STUDY",highlight:true,
+       detail:"Pick the most interesting morning case. Close your eyes — replay: approach, anatomy, decision points. Verify against Netter's or Orthobullets. Most efficient study block per minute in your day."},
+      {id:"h3",time:"Every 2h",dur:"2 min",  title:"Micro-Mobility Reset",tag:"FITNESS",
+       detail:"Wrist circles, shoulder rolls, cervical retraction, thoracic extension over chair back. Non-negotiable for a 30-year surgical career."},
+    ]},
+  { id:"ride_back", label:"Ride ←", time:"7:00–7:40 PM", color:"#B09AE0", emoji:"🏍️",
+    tagline:"Leave the hospital at the hospital.",
+    blocks:[
+      {id:"rb1",time:"7:00",dur:"40 min",title:"Decompression Ride",tag:"RITUAL",
+       detail:"No podcasts. No content. Music that resets you. By the time you park the Dominar, clinical Vikram is off. This is the valve that makes your entire evening possible."},
+    ]},
+  { id:"evening", label:"Evening", time:"7:40–10:30 PM", color:"#C090F0", emoji:"🌒",
+    tagline:"Create. Learn. Restore.",
+    blocks:[
+      {id:"e1",time:"7:40", dur:"30 min",title:"Dinner & Full Reset", tag:"RITUAL",
+       detail:"Eat well. Sit down — not at a desk. No work screens. Call Roop. This buffer is the foundation that makes everything after it possible."},
+      {id:"e2",time:"8:10", dur:"30 min",title:"Sketching",           tag:"ART",highlight:true,isSketch:true,
+       detail:"PROTECTED. NON-NEGOTIABLE. Before study — post-study fatigue kills creative work. One focused session: classical form, master study, anatomical structure. Your 15-year compounding investment. Start even when you don't feel like it."},
+      {id:"e3",time:"8:40", dur:"60 min",title:"Ortho Study Block",   tag:"STUDY",
+       detail:"Mon: Netter's + labelled diagrams. Tue: Surgical approach video + mental walkthrough. Wed: Colour-coded notes. Thu: Image-based MCQs, Orthobullets. Fri: Weakest topic of week. Sat: Draw cases from memory — no notes. Sun: 30 min max, visual mind map."},
+      {id:"e4",time:"9:40", dur:"20 min",title:"Personal Time",       tag:"RITUAL",
+       detail:"Call Roop if not done. No agenda — just presence. Read something non-medical. This window keeps you human through residency."},
+      {id:"e5",time:"10:00",dur:"20 min",title:"Wind Down & Journal", tag:"RITUAL",
+       detail:"Dim lights. No screens. Chanakya Neeti or philosophy (10 min). Then 3 lines in a physical journal: What did I see? What did I understand? What will I do differently?"},
+      {id:"e6",time:"10:20",dur:"10 min",title:"Sleep Prep",          tag:"RITUAL",
+       detail:"Bag packed. Gear ready. Water on bedside. Phone face-down. Lights out 10:30. 7 hours of sleep is a surgical performance requirement."},
+    ]},
+];
+
+const WEEK = [
+  {day:"MON",focus:"Netter's Atlas + Labelled Diagrams",         sub:"One anatomical region, draw and label from scratch",       type:"VISUAL",   color:"#60C8E8"},
+  {day:"TUE",focus:"Surgical Approach Video + Walkthrough",      sub:"Watch once, then replay entirely from memory",             type:"SPATIAL",  color:"#FF9A5C"},
+  {day:"WED",focus:"Colour-Coded Notes — One Topic Deep",        sub:"Fractures / implants / anatomy — your weakest area",       type:"VISUAL",   color:"#80D8A0"},
+  {day:"THU",focus:"Image-Based MCQs — Orthobullets",            sub:"Visual questions only: X-rays, diagrams, classifications", type:"RECALL",   color:"#F0C060"},
+  {day:"FRI",focus:"Weakest Topic of the Week",                  sub:"Identify by Thursday, attack on Friday",                  type:"REPAIR",   color:"#F08080"},
+  {day:"SAT",focus:"Draw Cases From Memory — No Notes",          sub:"Your single highest-yield revision tool",                 type:"SYNTHESIS",color:"#C090F0"},
+  {day:"SUN",focus:"30 Min Max — Visual Mind Map",               sub:"Plan next week visually. Protect your rest.",             type:"RESET",    color:"#8a9fba"},
+];
+
+const TAG_COLORS = {RITUAL:"#F0C060",FITNESS:"#80D8A0",STUDY:"#80D890",ART:"#E080D0",CLINICAL:"#60C8E8",MENTAL:"#FF9A5C"};
+const DAY_NAMES  = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let done       = {};
+let streak     = 0;
+let lastSketch = null;
+let activeTab  = "today";
+let activePhaseId = getCurrentPhaseId();
+let expandedIdx   = null;
+
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+function getCurrentPhaseId() {
+  const h = new Date().getHours(), m = new Date().getMinutes(), t = h + m/60;
+  if (t>=5.5  && t<6.25)  return "morning";
+  if (t>=6.25 && t<7)     return "ride_to";
+  if (t>=7    && t<19)    return "hospital";
+  if (t>=19   && t<19.67) return "ride_back";
+  if (t>=19.67&& t<22.5)  return "evening";
+  return "morning";
+}
+
+function getTodayFocus() {
+  const map={1:0,2:1,3:2,4:3,5:4,6:5,0:6};
+  return WEEK[map[new Date().getDay()]];
+}
+
+function allBlocks() { return PHASES.flatMap(p=>p.blocks); }
+
+// ── STORAGE ──────────────────────────────────────────────────────────────────
+function loadData() {
+  try {
+    const d  = localStorage.getItem(`done_${today()}`);
+    const sk = localStorage.getItem("sketch_streak");
+    const ls = localStorage.getItem("last_sketch");
+    if (d)  done = JSON.parse(d);
+    if (sk) streak = parseInt(sk)||0;
+    if (ls) lastSketch = ls;
+  } catch {}
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(`done_${today()}`, JSON.stringify(done));
+  } catch {}
+}
+
+// ── TOGGLE DONE ──────────────────────────────────────────────────────────────
+function toggleDone(blockId, isSketch) {
+  done[blockId] = !done[blockId];
+  if (isSketch && done[blockId]) {
+    const yesterday = (() => {
+      const d = new Date(Date.now()-86400000);
+      return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    })();
+    const ns = (lastSketch===yesterday||lastSketch===today()) ? streak+1 : 1;
+    streak    = ns;
+    lastSketch= today();
+    localStorage.setItem("sketch_streak", ns);
+    localStorage.setItem("last_sketch", today());
+  }
+  saveData();
+  render();
+}
+
+// ── SWITCH TAB ───────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  activeTab = tab;
+  expandedIdx = null;
+  render();
+}
+
+function openCurrentPhase() {
+  activePhaseId = getCurrentPhaseId();
+  switchTab("schedule");
+}
+
+function resetDay() {
+  done = {};
+  saveData();
+  render();
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  const phase = PHASES.find(p=>p.id===activePhaseId);
+  const curPhase = PHASES.find(p=>p.id===getCurrentPhaseId());
+  const all = allBlocks();
+  const doneCount = all.filter(b=>done[b.id]).length;
+  const pct = Math.round((doneCount/all.length)*100);
+  const dayName = DAY_NAMES[new Date().getDay()];
+  const focus = getTodayFocus();
+
+  // Ambient
+  document.getElementById("ambient").style.background =
+    `radial-gradient(ellipse at 50% 0%, ${phase.color}1a 0%, transparent 65%)`;
+
+  // Top bar
+  const titles = {today:"Today",schedule:"Schedule",week:"This Week",progress:"Progress"};
+  document.getElementById("tab-title").textContent = titles[activeTab];
+  document.getElementById("day-name").textContent  = dayName;
+  document.getElementById("date-full").textContent =
+    new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+
+  // Nav
+  ["today","schedule","week","progress"].forEach(t => {
+    document.getElementById(`nb-${t}`).classList.toggle("active", t===activeTab);
+  });
+
+  // Views
+  ["today","schedule","week","progress"].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle("active", t===activeTab);
+  });
+
+  // ── TODAY ──
+  if (activeTab==="today") {
+    // Progress
+    document.getElementById("prog-text").textContent = `${doneCount}/${all.length} done`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+
+    // Phase card
+    const pc = document.getElementById("phase-card");
+    pc.style.background = `${curPhase.color}10`;
+    pc.style.borderColor = `${curPhase.color}35`;
+    const isCurrent = getCurrentPhaseId()===curPhase.id;
+    document.getElementById("phase-card-label").style.color = curPhase.color;
+    document.getElementById("phase-card-label").textContent = (isCurrent?"NOW · ":"")+"CURRENT PHASE";
+    document.getElementById("phase-card-title").textContent = `${curPhase.emoji} ${curPhase.label}`;
+    document.getElementById("phase-card-time").textContent  = curPhase.time;
+    const ob = document.getElementById("phase-open-btn");
+    ob.style.background = curPhase.color;
+
+    // Focus
+    const fc = document.getElementById("focus-card");
+    fc.style.borderLeftColor = focus.color;
+    document.getElementById("focus-label").style.color = focus.color;
+    document.getElementById("focus-label").textContent = "TONIGHT'S STUDY FOCUS";
+    document.getElementById("focus-title").textContent = focus.focus;
+    document.getElementById("focus-sub").textContent   = focus.sub;
+    const fb = document.getElementById("focus-badge");
+    fb.textContent = focus.type;
+    fb.style.color = focus.color;
+    fb.style.borderColor = `${focus.color}35`;
+    fb.style.background  = `${focus.color}0c`;
+
+    // Streak
+    const sc = document.getElementById("streak-card");
+    sc.style.background   = streak>0?"#0d0800":"#060606";
+    sc.style.borderColor  = streak>0?"#F0C06028":"#0f0f0f";
+    sc.style.animation    = streak>3?"pulse 2.5s infinite":"none";
+    const si = document.getElementById("streak-icon");
+    si.style.borderColor  = streak>0?"#F0C060":"#1a1a1a";
+    si.style.background   = streak>0?"#F0C06010":"#0a0a0a";
+    si.textContent = streak===0?"✏️":streak<3?"🌱":streak<7?"🔥":"⚡";
+    const sn = document.getElementById("streak-num");
+    sn.style.color = streak>0?"#F0C060":"#2a2a2a";
+    sn.innerHTML = `${streak} <span style="font-size:16px">${streak===1?"day":"days"}</span>`;
+    document.getElementById("streak-hint").textContent =
+      streak===0?"Start tonight →":streak<7?"Building momentum":"Compounding daily →";
+
+    // Checklist
+    const cl = document.getElementById("checklist");
+    const keyBlocks = PHASES.flatMap(p=>p.blocks.filter(b=>b.highlight||b.isSketch));
+    cl.innerHTML = keyBlocks.map(b => {
+      const ph = PHASES.find(p=>p.blocks.includes(b));
+      const isDone = done[b.id];
+      return `
+        <div class="check-item${isDone?" done":""}" onclick="toggleDone('${b.id}',${b.isSketch||false})"
+          style="border-left-color:${isDone?"#111":ph.color};border-top-color:${isDone?"#0f0f0f":`${ph.color}28`};border-right-color:${isDone?"#0f0f0f":`${ph.color}28`};border-bottom-color:${isDone?"#0f0f0f":`${ph.color}28`};background:${isDone?"#040404":"#080808"}">
+          <div class="check-circle" style="border-color:${isDone?"#222":`${ph.color}80`};background:${isDone?"#111":"transparent"}">
+            ${isDone?"✓":""}
+          </div>
+          <div style="flex:1">
+            <div class="check-title" style="color:${isDone?"#2a2a2a":ph.color};text-decoration:${isDone?"line-through":"none"}">${b.title}</div>
+            <div class="check-meta">${ph.label} · ${b.time}</div>
+          </div>
+          <div class="check-dur" style="color:${isDone?"#1a1a1a":ph.color}">${isDone?"✓":b.dur}</div>
+        </div>`;
+    }).join("");
+  }
+
+  // ── SCHEDULE ──
+  if (activeTab==="schedule") {
+    // Pills
+    document.getElementById("phase-pills").innerHTML = PHASES.map(p=>`
+      <div class="phase-pill" onclick="setPhase('${p.id}')"
+        style="background:${'${p.id}'===activePhaseId?`${p.color}18`:"var(--card)"};border-color:${p.id===activePhaseId?p.color:"#111"}">
+        <div class="pill-emoji">${p.emoji}</div>
+        <div class="pill-label" style="color:${p.id===activePhaseId?p.color:"var(--dim)"}">${p.label.toUpperCase()}</div>
+      </div>`).join("");
+
+    // Re-render pills with correct active state
+    document.getElementById("phase-pills").innerHTML = PHASES.map(p=>`
+      <div class="phase-pill" onclick="setPhase('${p.id}')"
+        style="background:${p.id===activePhaseId?`${p.color}18`:"var(--card)"};border-color:${p.id===activePhaseId?p.color:"#111"}">
+        <div class="pill-emoji">${p.emoji}</div>
+        <div class="pill-label" style="color:${p.id===activePhaseId?p.color:"var(--dim)"}">${p.label.toUpperCase()}</div>
+      </div>`).join("");
+
+    // Detail
+    const pd = document.getElementById("phase-detail");
+    pd.innerHTML = `
+      <div class="phase-header" style="border-left-color:${phase.color}">
+        <div class="phase-name">${phase.label}</div>
+        <div class="phase-time" style="color:${phase.color}">${phase.time}</div>
+        <div class="phase-tag">${phase.tagline}</div>
+      </div>
+      ${phase.blocks.map((b,i)=>{
+        const isDone = done[b.id];
+        const tc = TAG_COLORS[b.tag]||"#888";
+        const isExp = expandedIdx===i;
+        return `
+        <div class="block-item${isExp?" expanded":""}" id="block-${i}"
+          style="background:${b.highlight?`${phase.color}0c`:"#060606"};border-color:${isExp?"#1e1e1e":b.highlight?`${phase.color}30`:"#0c0c0c"};border-left-color:${isExp||b.highlight?phase.color:"#111"};opacity:${isDone&&!isExp?".5":"1"}">
+          <div class="block-top" onclick="toggleExpand(${i})">
+            <div class="block-done-btn" onclick="event.stopPropagation();toggleDone('${b.id}',${b.isSketch||false})"
+              style="border-color:${isDone?"#1e1e1e":`${phase.color}60`};background:${isDone?"#0f0f0f":"transparent"};color:#444">
+              ${isDone?"✓":""}
+            </div>
+            <div class="block-time" style="color:${isExp?phase.color:"#282828"}">${b.time}</div>
+            <div class="block-title ${b.highlight&&!isDone?"highlight":""} ${isDone?"done-title":""}"
+              style="${b.highlight&&!isDone?`color:${phase.color}`:""}">
+              ${b.highlight&&!isDone?`<span style="font-size:9px;margin-right:6px;opacity:.7">◆</span>`:""}${b.title}
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+              <span class="block-tag" style="color:${tc};border-color:${tc}30;background:${tc}0c">${b.tag}</span>
+              <span class="block-dur">${b.dur}</span>
+              <span class="block-arrow">${isExp?"▲":"▼"}</span>
+            </div>
+          </div>
+          ${isExp?`<div class="block-detail"><p>${b.detail}</p></div>`:""}
+        </div>`;
+      }).join("")}`;
+  }
+
+  // ── WEEK ──
+  if (activeTab==="week") {
+    document.getElementById("week-rows").innerHTML = WEEK.map(d=>{
+      const isToday = d.day===dayName;
+      return `
+      <div class="week-row" style="border-left-color:${isToday?d.color:"#111"};border-top-color:${isToday?`${d.color}45`:"#0c0c0c"};border-right-color:${isToday?`${d.color}45`:"#0c0c0c"};border-bottom-color:${isToday?`${d.color}45`:"#0c0c0c"};background:${isToday?`${d.color}0e`:"#050505"}">
+        <div class="week-inner">
+          <div class="week-day" style="color:${isToday?d.color:"var(--dim)"}">${d.day}</div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div class="week-focus" style="color:${isToday?"#F0EDD8":"#605040"}">${d.focus}</div>
+              ${isToday?`<span class="today-badge" style="background:${d.color}">TODAY</span>`:""}
+            </div>
+            <div class="week-sub">${d.sub}</div>
+            <span class="badge" style="color:${d.color};border-color:${d.color}30;background:${d.color}08">${d.type}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  // ── PROGRESS ──
+  if (activeTab==="progress") {
+    const emoji = streak===0?"✏️":streak<3?"🌱":streak<7?"🔥":streak<14?"⚡":"🏆";
+    const msg   = streak===0?"Every Michelangelo started with day one.":
+                  streak<3?"The streak has begun. Protect it tonight.":
+                  streak<7?"Three days in. The habit is forming.":
+                  streak<14?"One full week. This is real.":
+                  streak<30?"You are compounding. Don't stop now.":
+                  "This is no longer a habit. It is who you are.";
+    const bsc = document.getElementById("big-streak-card");
+    bsc.style.borderColor = streak>0?"#F0C06020":"#0f0f0f";
+    document.getElementById("big-emoji").textContent = emoji;
+    document.getElementById("big-num").textContent   = streak;
+    document.getElementById("big-msg").textContent   = msg;
+    document.getElementById("prog2-fill").style.width = `${pct}%`;
+    document.getElementById("prog2-pct").textContent  = `${pct}%`;
+    document.getElementById("prog2-sub").textContent  = `${doneCount} of ${all.length} blocks completed today`;
+  }
+}
+
+function setPhase(id) {
+  activePhaseId = id;
+  expandedIdx   = null;
+  render();
+}
+
+function toggleExpand(i) {
+  expandedIdx = expandedIdx===i ? null : i;
+  render();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadData();
+render();
+
+// Auto-refresh every minute (phase may change)
+setInterval(() => { render(); }, 60000);
+</script>
+
+</body>
+</html>
